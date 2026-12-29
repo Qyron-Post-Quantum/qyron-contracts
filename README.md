@@ -10,6 +10,7 @@ Solidity contracts behind **QYRON — The Sealed Layer for AI Agents** on Robinh
 |---|---|
 | `src/v2/` | **Treasury+** (live, ETH only): `QuantumTreasuryPlus`, `QuantumTreasuryPlusFactory`, `QyronTreasuryAuth`, and `QuantumTreasuryPlusRestrictedFactory` (deployed for restricted acceptance testing only) |
 | `src/` | **V1 Quantum Vault**: `QuantumVault`, `QuantumVaultFactory` (restricted), `QuantumVaultPublicFactory` (capped), `QyronWithdrawalAuth`, `QyronKeyRegistry` |
+| `src/passport/` | **Agent Passport**: `QyronPassportAnchor`, an append-only log for ERC-8004 agent credentials. It verifies no signature and authorizes nothing |
 | `src/vendor/fireblocks-mldsa/` | Vendored Fireblocks `MLDSA44Verifier` @ `cca262b` (MIT, **unaudited upstream**), byte-identical; see `PROVENANCE.md` |
 | `helpers/` | Upstream Keccak helper bytecode (`f1600_170.hex`) |
 | `script/` | Foundry deployment scripts with built-in safety gates. Comments refer to QYRON's internal release records, which are not published |
@@ -39,6 +40,7 @@ There is no admin, upgrade, `delegatecall`, `selfdestruct`, token approval, arbi
 | Keccak helper | `0x5d1320aC816ca838a3326cF2F2e3ABcd3a31c8Ad` | code hash pinned by the verifier |
 | QuantumVaultFactory (V1, restricted) | `0x08F5D05C0bf4CE0939564e5AA35c8b827fF514c4` | Blockscout exact match, operator-reported |
 | QuantumVaultPublicFactory (V1, 0.001 ETH cap) | `0x9BB63728f90c486F52a82E83fb19A0390F896D53` | Blockscout exact match, operator-reported |
+| QyronPassportAnchor | `0x4ec4aEEaa3ec035d95C1851C7117eDA8E2a003b0` | Not submitted yet; the address can be reproduced from this source, see below |
 
 - Code hashes and deployment data are in `deployments/4663.json`.
 - "Operator-reported" means the result was recorded from the explorer UI and was not re-checked for this export.
@@ -53,6 +55,19 @@ cast code 0x687bcE08D66BF18Ad3D5C288995e4DA1df9b1FF1 --rpc-url https://rpc.mainn
 # expect 0x15639b470103cab3c6416a16ac88d75a81eac58d7effe2574d84ea231771dd0b
 ```
 
+### Reproduce the Passport Anchor address
+
+The anchor was deployed with CREATE2, so its address depends on the exact creation bytecode. If your build gives the same address, this source is what was deployed:
+
+```sh
+forge build
+INIT=$(cast concat-hex $(forge inspect QyronPassportAnchor bytecode) $(cast abi-encode 'f(address)' 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432))
+cast create2 --deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C --salt 0x0000000000000000000000000000000000000000000000000000000000000000 --init-code-hash $(cast keccak $INIT)
+# expect 0x4ec4aEEaa3ec035d95C1851C7117eDA8E2a003b0
+```
+
+Comments in the anchor source name files in QYRON's private repository. The public versions are `reference/PASSPORT_ANCHOR_SPEC.md` in [`qyron-docs`](https://github.com/Qyron-Post-Quantum/qyron-docs) and `src/passport/encoding.ts` in [`qyron-crypto`](https://github.com/Qyron-Post-Quantum/qyron-crypto). The comments are unchanged because they are part of the compiled metadata.
+
 ## Build and test
 
 Requirements: Foundry ≥ 1.10.
@@ -60,8 +75,9 @@ Requirements: Foundry ≥ 1.10.
 ```sh
 git submodule update --init   # forge-std v1.17.0 @ f3dae6e6
 forge build
-forge test                    # 158 pass; 2 mainnet-fork tests skip without QYRON_FORK_RPC
+forge test                    # 168 pass; 3 mainnet-fork suites skip without QYRON_FORK_RPC
 QYRON_FORK_RPC=https://rpc.mainnet.chain.robinhood.com forge test --match-contract TreasuryMainnetFork
+QYRON_FORK_RPC=https://rpc.mainnet.chain.robinhood.com forge test --match-contract PassportAnchorFork
 ```
 
 Compiler settings (`foundry.toml`): solc 0.8.30, EVM `osaka`, `via_ir`, optimizer 10,000 runs. Robinhood Chain (ArbOS) executes Osaka opcodes, including `CLZ`.

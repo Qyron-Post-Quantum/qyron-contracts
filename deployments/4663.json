@@ -64,5 +64,21 @@
       "runtimeCodeHash": "0xd756b0e76e53873db52a97951aa7432293d7011742a6c613901e5ff92e9772d3"
     }
   },
+  "passport": {
+    "QyronPassportAnchor": {
+      "address": "0x4ec4aEEaa3ec035d95C1851C7117eDA8E2a003b0",
+      "runtimeCodeHash": "0x7f2c7f47220f6820d23fc93c7213e491903f0152f796363824b8f7184a145400",
+      "deploymentTx": "0x18a66ab312b55b331964d5ac73a06c345bbcef4566f388c2492ed5bf6321dbb7",
+      "block": 148760975,
+      "identityRegistry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "create2": {
+        "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+        "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "initCodeHash": "0x283d429253534054148a4a17c36225e21293cf06029c42187feb6221e380f4e6"
+      },
+      "purpose": "Append-only evidence log for ERC-8004 agent credentials. Verifies no post-quantum signature and authorizes nothing.",
+      "sourceVerification": "Not submitted to Sourcify or Blockscout. The creation bytecode built from this repository reproduces the deployed address (2026-12-29)."
+    }
+  },
   "reconciliation": "2026-12-23: every address in this file has code on chain 4663. Pinned code hashes for the Treasury+ factories, verifier, registry and helper match on-chain code. V1 factory code hashes were observed on this date. Sources in this repository are byte-identical to the standard-JSON inputs recorded for verification of both Treasury+ factories, the V1 factory and the V1 public factory."
 }
